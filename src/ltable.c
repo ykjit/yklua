@@ -1009,9 +1009,27 @@ const TValue *luaH_Hgetshortstr (Table *t, TString *key) {
 }
 
 
+#ifdef USE_YK
+__attribute__((yk_unroll))
+lu_byte luaH_getshortstr (Table *t, TString *key, TValue *res) {
+  Node *n = hashstr(t, key);
+  lua_assert(strisshr(key));
+  for (;;) {  /* check whether 'key' is somewhere in the chain */
+    if (keyisshrstr(n) && eqshrstr(keystrval(n), key))
+      return finishnodeget(gval(n), res);  /* that's it */
+    else {
+      int nx = gnext(n);
+      if (nx == 0)
+        return finishnodeget(&absentkey, res);  /* not found */
+      n += nx;
+    }
+  }
+}
+#else
 lu_byte luaH_getshortstr (Table *t, TString *key, TValue *res) {
   return finishnodeget(luaH_Hgetshortstr(t, key), res);
 }
+#endif
 
 
 static const TValue *Hgetlongstr (Table *t, TString *key) {
