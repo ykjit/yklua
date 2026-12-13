@@ -9,6 +9,10 @@
 
 #include "lprefix.h"
 
+#ifdef USE_YK
+#include <yk.h>
+#endif
+
 
 /*
 ** Implementation of tables (aka arrays, objects, or hash tables).
@@ -1012,7 +1016,14 @@ const TValue *luaH_Hgetshortstr (Table *t, TString *key) {
 #ifdef USE_YK
 __attribute__((yk_unroll))
 lu_byte luaH_getshortstr (Table *t, TString *key, TValue *res) {
-  Node *n = hashstr(t, key);
+  unsigned int hash;
+  if (yk_is_interpreting())
+    hash = key->hash;
+  else {
+    yk_promote(t->lsizenode);
+    hash = yk_idempotent_load(&key->hash);
+  }
+  Node *n = hashpow2(t, hash);
   lua_assert(strisshr(key));
   for (;;) {  /* check whether 'key' is somewhere in the chain */
     if (keyisshrstr(n) && eqshrstr(keystrval(n), key))
