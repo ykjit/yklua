@@ -1380,11 +1380,7 @@ Instruction __load_inst(uint64_t pv, const Instruction *pc) {
      trap = luaG_traceexec(L, pc);  /* handle hooks */ \
      updatebase(ci);  /* correct stack */ \
    } \
-  if (yk_is_interpreting()) { \
-    i = *pc; \
-  } else { \
-    i = load_inst(0); \
-  } \
+  i = load_inst(0); \
   pc++; \
 }
 #else
