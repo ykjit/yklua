@@ -171,6 +171,12 @@ LUAI_FUNC int luaH_psetshortstr (Table *t, TString *key, TValue *val);
 LUAI_FUNC int luaH_psetstr (Table *t, TString *key, TValue *val);
 LUAI_FUNC int luaH_pset (Table *t, const TValue *key, TValue *val);
 
+#ifdef USE_YK
+LUAI_FUNC int luaH_psetshortstrK (Table *t, TString *key, TValue *val);
+#else
+#define luaH_psetshortstrK luaH_psetshortstr
+#endif
+
 LUAI_FUNC void luaH_setint (lua_State *L, Table *t, lua_Integer key,
                                                     TValue *value);
 LUAI_FUNC void luaH_set (lua_State *L, Table *t, const TValue *key,
