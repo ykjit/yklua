@@ -1015,7 +1015,7 @@ const TValue *luaH_Hgetshortstr (Table *t, TString *key) {
 
 #ifdef USE_YK
 __attribute__((yk_unroll))
-lu_byte luaH_getshortstr (Table *t, TString *key, TValue *res) {
+static const TValue *HgetshortstrK (Table *t, TString *key) {
   unsigned int hash;
   if (yk_is_interpreting())
     hash = key->hash;
@@ -1027,14 +1027,19 @@ lu_byte luaH_getshortstr (Table *t, TString *key, TValue *res) {
   lua_assert(strisshr(key));
   for (;;) {  /* check whether 'key' is somewhere in the chain */
     if (keyisshrstr(n) && eqshrstr(keystrval(n), key))
-      return finishnodeget(gval(n), res);  /* that's it */
+      return gval(n);  /* that's it */
     else {
       int nx = gnext(n);
       if (nx == 0)
-        return finishnodeget(&absentkey, res);  /* not found */
+        return &absentkey;  /* not found */
       n += nx;
     }
   }
+}
+
+
+lu_byte luaH_getshortstr (Table *t, TString *key, TValue *res) {
+  return finishnodeget(HgetshortstrK(t, key), res);
 }
 #else
 lu_byte luaH_getshortstr (Table *t, TString *key, TValue *res) {
@@ -1145,8 +1150,8 @@ static int psetint (Table *t, lua_Integer key, TValue *val) {
 ** it is not old/black, and it already has space for the key.
 */
 
-int luaH_psetshortstr (Table *t, TString *key, TValue *val) {
-  const TValue *slot = luaH_Hgetshortstr(t, key);
+static int finishshortstrset (Table *t, TString *key, const TValue *slot,
+                              TValue *val) {
   if (!ttisnil(slot)) {  /* key already has a value? (all too common) */
     setobj(((lua_State*)NULL), cast(TValue*, slot), val);  /* update it */
     return HOK;  /* done */
@@ -1169,6 +1174,18 @@ int luaH_psetshortstr (Table *t, TString *key, TValue *val) {
      operation cannot be completed here. Return a code for the caller. */
   return retpsetcode(t, slot);
 }
+
+
+int luaH_psetshortstr (Table *t, TString *key, TValue *val) {
+  return finishshortstrset(t, key, luaH_Hgetshortstr(t, key), val);
+}
+
+
+#ifdef USE_YK
+int luaH_psetshortstrK (Table *t, TString *key, TValue *val) {
+  return finishshortstrset(t, key, HgetshortstrK(t, key), val);
+}
+#endif
 
 
 int luaH_psetstr (Table *t, TString *key, TValue *val) {

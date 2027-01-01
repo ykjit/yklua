@@ -1570,7 +1570,7 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
         TValue *rb = KB(i);
         TValue *rc = RKC(i);
         TString *key = tsvalueK(rb);  /* key must be a short string */
-        luaV_fastset(upval, key, rc, hres, luaH_psetshortstr);
+        luaV_fastset(upval, key, rc, hres, luaH_psetshortstrK);
         if (hres == HOK)
           finishfastsetRKC(L, upval, rc, i);
         else
@@ -1615,7 +1615,7 @@ void luaV_execute (lua_State *L, CallInfo *ci) {
         TValue *rb = KB(i);
         TValue *rc = RKC(i);
         TString *key = tsvalueK(rb);  /* key must be a short string */
-        luaV_fastset(s2v(ra), key, rc, hres, luaH_psetshortstr);
+        luaV_fastset(s2v(ra), key, rc, hres, luaH_psetshortstrK);
         if (hres == HOK)
           finishfastsetRKC(L, s2v(ra), rc, i);
         else
